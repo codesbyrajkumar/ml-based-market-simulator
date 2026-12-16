@@ -1,113 +1,195 @@
 
+from typing import Optional
+
 from engine.order import Order, Side, OrderType, OrderStatus
 from engine.price_level import PriceLevel
 
 
 class OrderBook:
-    """A price-time-priority limit order book."""
+    """
+    Limit Order Book supporting:
+    - BUY and SELL orders
+    - Price-time priority
+    - FIFO at each price level
+    - Order lookup
+    - Order cancellation
+    - Partial fills
+    - Market depth
+    """
 
     def __init__(self):
         self.bids: dict[int, PriceLevel] = {}
         self.asks: dict[int, PriceLevel] = {}
-        self.orders: dict[str, Order] = {}
+
+    # --------------------------------------------------
+    # ORDER COLLECTION
+    # --------------------------------------------------
+
+    @property
+    def orders(self) -> dict[str, Order]:
+        """Return all active orders indexed by order ID."""
+
+        active_orders = {}
+
+        for side in (self.bids, self.asks):
+            for level in side.values():
+                for order in level.orders:
+                    active_orders[order.order_id] = order
+
+        return active_orders
+
+    def get_order(self, order_id: str) -> Optional[Order]:
+        """Find an active order by ID."""
+
+        return self.orders.get(order_id)
+
+    def _get_side(self, side: Side) -> dict[int, PriceLevel]:
+        return self.bids if side == Side.BUY else self.asks
+
+    # --------------------------------------------------
+    # BEST PRICES
+    # --------------------------------------------------
+
+    @property
+    def best_bid(self) -> Optional[int]:
+        if not self.bids:
+            return None
+
+        return max(self.bids)
+
+    @property
+    def best_ask(self) -> Optional[int]:
+        if not self.asks:
+            return None
+
+        return min(self.asks)
+
+    @property
+    def spread(self) -> Optional[int]:
+        if self.best_bid is None or self.best_ask is None:
+            return None
+
+        return self.best_ask - self.best_bid
+
+    @property
+    def mid_price(self) -> Optional[float]:
+        if self.best_bid is None or self.best_ask is None:
+            return None
+
+        return (self.best_bid + self.best_ask) / 2
+
+    # --------------------------------------------------
+    # ADD ORDERS
+    # --------------------------------------------------
 
     def add_order(self, order: Order) -> None:
+        """Add a limit order to the book."""
+
         if order.order_type != OrderType.LIMIT:
-            raise ValueError("Only limit orders can rest in the book.")
+            raise ValueError("Only limit orders can be added.")
 
         if order.status not in (
             OrderStatus.PENDING,
             OrderStatus.PARTIALLY_FILLED,
         ):
-            raise ValueError("Order cannot be added in its current state.")
+            raise ValueError("Invalid order status.")
 
-        if order.remaining_quantity <= 0:
-            raise ValueError("No remaining quantity to add.")
+        if order.price is None or order.price <= 0:
+            raise ValueError("Invalid order price.")
 
         if order.order_id in self.orders:
-            raise ValueError("Duplicate order ID.")
+            raise ValueError("Order already exists in the book.")
 
-        levels = self.bids if order.side == Side.BUY else self.asks
+        side = self._get_side(order.side)
+        price = order.price
 
-        if order.price not in levels:
-            levels[order.price] = PriceLevel(order.price)
+        if price not in side:
+            side[price] = PriceLevel(price)
 
-        levels[order.price].add_order(order)
+        side[price].add_order(order)
 
         if order.status == OrderStatus.PENDING:
             order.status = OrderStatus.OPEN
 
-        self.orders[order.order_id] = order
+    # --------------------------------------------------
+    # CANCEL ORDERS
+    # --------------------------------------------------
 
     def cancel_order(self, order_id: str) -> bool:
-        order = self.orders.get(order_id)
+        """Cancel an active order and remove it from the book."""
+
+        order = self.get_order(order_id)
 
         if order is None:
             return False
 
-        levels = self.bids if order.side == Side.BUY else self.asks
-        level = levels.get(order.price)
+        side = self._get_side(order.side)
+        price = order.price
 
-        if level is None or not level.remove_order(order_id):
+        if price not in side:
             return False
 
         order.cancel()
-        del self.orders[order_id]
 
-        if len(level) == 0:
-            del levels[order.price]
+        level = side[price]
+        level.remove_order(order_id)
+
+        if not level.orders:
+            del side[price]
 
         return True
 
+    # --------------------------------------------------
+    # REMOVE FILLED ORDERS
+    # --------------------------------------------------
+
     def remove_filled_order(self, order: Order) -> None:
-        levels = self.bids if order.side == Side.BUY else self.asks
-        level = levels.get(order.price)
+        """Remove a fully executed order."""
 
-        if level is None or not level.remove_order(order.order_id):
-            raise ValueError("Filled order not found in the book.")
+        side = self._get_side(order.side)
+        price = order.price
 
-        self.orders.pop(order.order_id, None)
+        if price not in side:
+            return
 
-        if len(level) == 0:
-            del levels[order.price]
+        level = side[price]
+        level.remove_order(order.order_id)
 
-    @property
-    def best_bid(self) -> int | None:
-        return max(self.bids) if self.bids else None
+        if not level.orders:
+            del side[price]
 
-    @property
-    def best_ask(self) -> int | None:
-        return min(self.asks) if self.asks else None
-
-    @property
-    def spread(self) -> int | None:
-        if self.best_bid is None or self.best_ask is None:
-            return None
-        return self.best_ask - self.best_bid
-
-    @property
-    def mid_price(self) -> float | None:
-        if self.best_bid is None or self.best_ask is None:
-            return None
-        return (self.best_bid + self.best_ask) / 2
+    # --------------------------------------------------
+    # MARKET DEPTH
+    # --------------------------------------------------
 
     def market_depth(self, levels: int = 5) -> dict:
+        """Return aggregated market depth."""
+
         if levels <= 0:
-            raise ValueError("Levels must be positive.")
+            raise ValueError("levels must be positive.")
+
+        bids = [
+            {
+                "price": price,
+                "quantity": level.total_quantity,
+            }
+            for price, level in sorted(
+                self.bids.items(),
+                reverse=True,
+            )[:levels]
+        ]
+
+        asks = [
+            {
+                "price": price,
+                "quantity": level.total_quantity,
+            }
+            for price, level in sorted(
+                self.asks.items(),
+            )[:levels]
+        ]
 
         return {
-            "bids": [
-                {
-                    "price": price,
-                    "quantity": self.bids[price].total_quantity,
-                }
-                for price in sorted(self.bids, reverse=True)[:levels]
-            ],
-            "asks": [
-                {
-                    "price": price,
-                    "quantity": self.asks[price].total_quantity,
-                }
-                for price in sorted(self.asks)[:levels]
-            ],
+            "bids": bids,
+            "asks": asks,
         }
