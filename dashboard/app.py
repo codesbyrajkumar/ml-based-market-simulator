@@ -87,7 +87,7 @@ st.sidebar.caption("Simulated Electronic Exchange")
 
 api_url = st.sidebar.text_input(
     "API Base URL",
-    value=""https://ml-based-market-simulator.onrender.com"",
+    value="https://ml-based-market-simulator.onrender.com",
 ).rstrip("/")
 
 refresh_interval = st.sidebar.selectbox(
