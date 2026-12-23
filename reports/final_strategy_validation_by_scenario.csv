@@ -1,0 +1,7 @@
+strategy,scenario,mean_pnl,mean_sharpe,mean_drawdown,worst_pnl
+basic,normal,22009.2,0.584766728864979,14394.0,-1906.0
+basic,trending,181995.8,2.2167077678931397,26520.2,99352.0
+basic,high_volatility,91450.6,0.38837020000031874,140372.8,-16151.0
+avellaneda_stoikov,normal,21953.4,0.41807537145492124,23815.6,-334.0
+avellaneda_stoikov,trending,196410.0,2.144202411915302,37885.6,114521.0
+avellaneda_stoikov,high_volatility,66004.8,0.37689144356743653,128791.8,52801.0

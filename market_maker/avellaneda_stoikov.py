@@ -26,10 +26,10 @@ class AvellanedaStoikovQuoter:
 
     def __init__(
         self,
-        gamma: float = 0.1,
+        gamma: float = 0.000001,
         k: float = 1.5,
-        max_position: int = 20,
-        quote_quantity: int = 5,
+        max_position: int = 100,
+        quote_quantity: int = 10,
     ):
         if gamma <= 0:
             raise ValueError("gamma must be positive")

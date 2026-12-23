@@ -1,10 +1,54 @@
-# Python-generated files
+```gitignore
+# Python
 __pycache__/
-*.py[oc]
+*.py[cod]
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Virtual environments
+.venv/
+venv/
+activate/
+.env
+.env.*
+
+# Build artifacts
 build/
 dist/
 wheels/
-*.egg-info
 
-# Virtual environments
-.venv
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Generated datasets and trained models
+reports/*dataset*.csv
+reports/*fills*.csv
+reports/*raw*.csv
+reports/*correlations*.csv
+reports/*importance*.csv
+reports/*diagnostics*.csv
+reports/*ablation*.csv
+reports/*univariate*.csv
+reports/*.joblib
+reports/*.pkl
+reports/*.pickle
+reports/*.parquet
+
+# Large generated analytics
+reports/strategy_analytics.html
+```
