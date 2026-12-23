@@ -114,8 +114,7 @@ st.sidebar.markdown(
 st.sidebar.divider()
 
 st.sidebar.caption(
-    "Educational market simulation. "
-    "Not connected to a real exchange."
+    "ML Based Market Making Simulator with multiple updates coming Soon"
 )
 
 
