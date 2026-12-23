@@ -1,3 +1,5 @@
+You can visit this site on https://ml-based-market-simulator.streamlit.app/
+For More Information Contact me on github.
 
 # ML-Based Market Simulator
 
@@ -237,4 +239,4 @@ GitHub: [@codesbyrajkumar](https://github.com/codesbyrajkumar)
 
 This project is intended for educational, research, and simulation purposes only. It is not financial advice or a live trading system.
 
-I am too lazy to write README.md. So, I wrote it with chatGPT.
+I am soo lazy to create a README.md. So, this is AI Generated.
