@@ -114,7 +114,7 @@ st.sidebar.markdown(
 st.sidebar.divider()
 
 st.sidebar.caption(
-    "ML Based Market Making Simulator with multiple updates coming Soon"
+    "ML Based Market Making Simulator with multiple updates coming Soon."
 )
 
 
