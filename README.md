@@ -236,3 +236,5 @@ GitHub: [@codesbyrajkumar](https://github.com/codesbyrajkumar)
 ## Disclaimer
 
 This project is intended for educational, research, and simulation purposes only. It is not financial advice or a live trading system.
+
+I am too lazy to write README.md. So, I wrote it with chatGPT.
